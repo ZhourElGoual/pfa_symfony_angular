@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Admin</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            margin-top: 40px;
+            margin-bottom: 15px;
+        }
+
+        /* ===== CARTES ===== */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        .card h2 {
+            font-size: 34px;
+            margin: 0;
+            color: #007bff;
+        }
+
+        .card p {
+            margin-top: 8px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* ===== TABLE ===== */
+        table {
+            margin-top: 20px;
+            width: 100%;
+            max-width: 400px;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        /* ===== GRAPHIQUES ===== */
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 40px;
+            margin-top: 20px;
+        }
+
+        .chart-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+        }
+
+        canvas {
+            max-width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<h1>📊 Dashboard Administrateur</h1>
+
+<!-- ===== CARTES ===== -->
+<div class="cards">
+    <div class="card">
+        <h2>{{ totalUsers }}</h2>
+        <p>Total utilisateurs</p>
+    </div>
+
+    <div class="card">
+        <h2>{{ totalClients }}</h2>
+        <p>Total clients</p>
+    </div>
+
+    <div class="card">
+        <h2>{{ activeClients }}</h2>
+        <p>Clients actifs</p>
+    </div>
+
+    <div class="card">
+        <h2>{{ inactiveClients }}</h2>
+        <p>Clients inactifs</p>
+    </div>
+</div>
+
+
+
+<!-- ===== GRAPHIQUES ===== -->
+<h2>📈 Visualisation</h2>
+
+<div class="charts">
+    <div class="chart-box">
+        <h3>Utilisateurs par rôle</h3>
+        <canvas id="rolesChart"></canvas>
+    </div>
+
+    <div class="chart-box">
+        <h3>Totaux</h3>
+        <canvas id="totalsChart"></canvas>
+    </div>
+
+    <div class="chart-box">
+        <h3>Clients par mois</h3>
+        <canvas id="clientsMonthChart"></canvas>
+    </div>
+</div>
+
+<script>
+    // ===== UTILISATEURS PAR ROLE =====
+    const rolesLabels = [
+        {% for r in rolesStats %}'{{ r.role }}'{% if not loop.last %}, {% endif %}{% endfor %}
+    ];
+    const rolesData = [
+        {% for r in rolesStats %}{{ r.total }}{% if not loop.last %}, {% endif %}{% endfor %}
+    ];
+
+    new Chart(document.getElementById('rolesChart'), {
+        type: 'pie',
+        data: {
+            labels: rolesLabels,
+            datasets: [{
+                data: rolesData,
+                backgroundColor: ['#007bff', '#28a745']
+            }]
+        }
+    });
+
+    // ===== TOTAUX =====
+    new Chart(document.getElementById('totalsChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Utilisateurs', 'Clients'],
+            datasets: [{
+                label: 'Nombre',
+                data: [{{ totalUsers }}, {{ totalClients }}],
+                backgroundColor: ['#17a2b8', '#ffc107']
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    // ===== CLIENTS PAR MOIS =====
+    const monthsLabels = [
+        {% for m in clientsByMonth %}
+            '{{ m.month }}'{% if not loop.last %}, {% endif %}
+        {% endfor %}
+    ];
+
+    const monthsData = [
+        {% for m in clientsByMonth %}
+            {{ m.total }}{% if not loop.last %}, {% endif %}
+        {% endfor %}
+    ];
+
+    new Chart(document.getElementById('clientsMonthChart'), {
+        type: 'bar',
+        data: {
+            labels: monthsLabels,
+            datasets: [{
+                label: 'Clients par mois',
+                data: monthsData,
+                backgroundColor: '#6f42c1'
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
